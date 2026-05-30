@@ -2,7 +2,7 @@
   "entrypoints": {
     "app": {
       "js": [
-        "/build/runtime.869f9e00.js",
+        "/build/runtime.869f9e00.js"
       ],
       "css": [
         "/build/422.781cc4c4.css",
