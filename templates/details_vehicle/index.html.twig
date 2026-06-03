@@ -47,6 +47,7 @@
                                    max="{{ "now"|date_modify('+30 days')|date('Y-m-d') }}">
                         </div>
                         <input type="hidden" name="vehicle_id" value="{{ vehicle.id }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('details_add_to_cart' ~ vehicle.id) }}">
                         <button type="submit" class="btn bg-quaternary-lm btn-normal-hover mx-3 mt-4">Reservar</button>
                     </form>
                 </div>

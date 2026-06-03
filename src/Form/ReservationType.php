@@ -2,15 +2,14 @@
 
 namespace App\Form;
 
-use App\Entity\Brand;
 use App\Entity\Customer;
-use App\Entity\Model;
 use App\Entity\PaymentDetails;
 use App\Entity\Reservation;
 use App\Entity\Vehicle;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ReservationType extends AbstractType
@@ -25,17 +24,21 @@ class ReservationType extends AbstractType
                 'widget' => 'single_text',
             ])
             ->add('total_price')
-            ->add('vehicle', EntityType::class, [
+            ->add('status', ChoiceType::class, [
+                'choices' => [
+                    'Pendiente' => 'Pendiente',
+                    'Completada' => 'Completada',
+                    'Cancelado' => 'Cancelado',
+                ],
+            ])
+            ->add('reservation_date', null, [
+                'widget' => 'single_text',
+            ])
+            ->add('vehicles', EntityType::class, [
                 'class' => Vehicle::class,
                 'choice_label' => 'plate',
-            ])
-            ->add('vehicle', EntityType::class, [
-                'class' => Brand::class,
-                'choice_label' => 'name',
-            ])
-            ->add('vehicle', EntityType::class, [
-                'class' => Model::class,
-                'choice_label' => 'name',
+                'multiple' => true,
+                'expanded' => false,
             ])
             ->add('paymentDetails', EntityType::class, [
                 'class' => PaymentDetails::class,

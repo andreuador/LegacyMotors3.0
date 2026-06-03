@@ -4,17 +4,17 @@ namespace App\Controller;
 
 use App\Entity\Customer;
 use App\Form\CustomerType;
+use App\Service\LoginPasswordService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 class RegisterController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
+    public function register(Request $request, EntityManagerInterface $entityManager, LoginPasswordService $loginPasswordService): Response
     {
         $customer = new Customer();
         $form = $this->createForm(CustomerType::class, $customer);
@@ -22,8 +22,8 @@ class RegisterController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $login = $customer->getLogin();
-            $login->setPassword($passwordHasher->hashPassword($login, $login->getPassword()));
-            $login->setRole('ROLE_PRIVATE');
+            $loginPasswordService->hashPlainPassword($login);
+            $login->setRole('ROLE_CUSTOMER');
             $customer->setDeleted(false);
 
             $entityManager->persist($customer);

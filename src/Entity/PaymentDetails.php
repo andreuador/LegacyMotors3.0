@@ -17,14 +17,13 @@ class PaymentDetails implements \JsonSerializable
     #[ORM\Column(length: 100)]
     private ?string $payment_method = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $card_number = null;
+    #[ORM\Column(length: 4)]
+    private ?string $card_last_four = null;
+
+    private ?string $cardNumber = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTimeInterface $expiry_date = null;
-
-    #[ORM\Column(length: 10)]
-    private ?string $cvv = null;
 
     #[ORM\OneToOne(mappedBy: 'paymentDetails', cascade: ['persist', 'remove'])]
     private ?Reservation $reservation = null;
@@ -49,14 +48,34 @@ class PaymentDetails implements \JsonSerializable
         return $this;
     }
 
-    public function getCardNumber(): ?string
+    public function getCardLastFour(): ?string
     {
-        return $this->card_number;
+        return $this->card_last_four;
     }
 
-    public function setCardNumber(string $card_number): static
+    public function setCardLastFour(string $card_last_four): static
     {
-        $this->card_number = $card_number;
+        $this->card_last_four = $card_last_four;
+
+        return $this;
+    }
+
+    public function getCardNumber(): ?string
+    {
+        return $this->cardNumber;
+    }
+
+    public function setCardNumber(?string $cardNumber): static
+    {
+        $this->cardNumber = $cardNumber;
+
+        return $this;
+    }
+
+    public function updateCardLastFourFromNumber(string $cardNumber): static
+    {
+        $digits = preg_replace('/\D/', '', $cardNumber);
+        $this->card_last_four = substr($digits, -4);
 
         return $this;
     }
@@ -73,18 +92,6 @@ class PaymentDetails implements \JsonSerializable
         return $this;
     }
 
-    public function getCvv(): ?string
-    {
-        return $this->cvv;
-    }
-
-    public function setCvv(string $cvv): static
-    {
-        $this->cvv = $cvv;
-
-        return $this;
-    }
-
     public function getReservation(): ?Reservation
     {
         return $this->reservation;
@@ -92,7 +99,6 @@ class PaymentDetails implements \JsonSerializable
 
     public function setReservation(Reservation $reservation): static
     {
-        // set the owning side of the relation if necessary
         if ($reservation->getPaymentDetails() !== $this) {
             $reservation->setPaymentDetails($this);
         }
@@ -100,18 +106,6 @@ class PaymentDetails implements \JsonSerializable
         $this->reservation = $reservation;
 
         return $this;
-    }
-
-    public function jsonSerialize(): mixed
-    {
-        // TODO: Implement jsonSerialize() method.
-        return [
-            'id' => $this->id,
-            'payment_method' => $this->payment_method,
-            'card_number' => $this->card_number,
-            'expiry_date' => $this->expiry_date,
-            'cvv' => $this->cvv,
-        ];
     }
 
     public function getCustomer(): ?Customer
@@ -124,5 +118,15 @@ class PaymentDetails implements \JsonSerializable
         $this->customer = $customer;
 
         return $this;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            'id' => $this->id,
+            'payment_method' => $this->payment_method,
+            'card_last_four' => $this->card_last_four,
+            'expiry_date' => $this->expiry_date,
+        ];
     }
 }

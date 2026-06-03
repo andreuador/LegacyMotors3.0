@@ -3,8 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Customer;
-use App\Entity\Login;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -21,15 +19,18 @@ class CustomerType extends AbstractType
             ->add('address')
             ->add('dni')
             ->add('login', LoginType::class, [
-                'label' => 'Credenciales de Inicio de Sesión'
-            ])
-        ;
+                'label' => 'Credenciales de inicio de sesion',
+                'password_required' => $options['password_required'],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Customer::class,
+            'password_required' => true,
         ]);
+
+        $resolver->setAllowedTypes('password_required', 'bool');
     }
 }

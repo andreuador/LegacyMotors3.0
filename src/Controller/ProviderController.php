@@ -85,17 +85,14 @@ class ProviderController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'app_provider_delete', methods: ['POST', 'GET'])]
+    #[Route('/{id}/delete', name: 'app_provider_delete', methods: ['POST'])]
     public function delete(Request $request, Provider $provider, EntityManagerInterface $entityManager): Response
     {
-
-        $provider->setDeleted(true);
-        $entityManager->persist($provider);
-        $entityManager->flush();
-        /*if ($this->isCsrfTokenValid('delete'.$provider->getId(), $request->getPayload()->get('_token'))) {
-            $entityManager->remove($provider);
+        if ($this->isCsrfTokenValid('delete'.$provider->getId(), $request->getPayload()->get('_token'))) {
+            $provider->setDeleted(true);
+            $entityManager->persist($provider);
             $entityManager->flush();
-        }*/
+        }
 
         return $this->redirectToRoute('app_provider_index', [], Response::HTTP_SEE_OTHER);
     }

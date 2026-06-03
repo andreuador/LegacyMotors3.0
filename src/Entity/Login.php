@@ -25,6 +25,8 @@ class Login implements PasswordAuthenticatedUserInterface, UserInterface, \JsonS
     #[ORM\Column(length: 100)]
     private ?string $password = null;
 
+    private ?string $plainPassword = null;
+
     #[ORM\Column(length: 100)]
     private ?string $role = null;
 
@@ -59,6 +61,18 @@ class Login implements PasswordAuthenticatedUserInterface, UserInterface, \JsonS
     public function setPassword(string $password): static
     {
         $this->password = $password;
+
+        return $this;
+    }
+
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): static
+    {
+        $this->plainPassword = $plainPassword;
 
         return $this;
     }
@@ -109,7 +123,9 @@ class Login implements PasswordAuthenticatedUserInterface, UserInterface, \JsonS
 
     public function getRoles(): array
     {
-        return [$this->role];
+        $roles = [$this->role, 'ROLE_USER'];
+
+        return array_values(array_unique(array_filter($roles)));
     }
 
     public function eraseCredentials(): void

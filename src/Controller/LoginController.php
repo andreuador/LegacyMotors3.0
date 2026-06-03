@@ -21,7 +21,7 @@ class LoginController extends AbstractController
         $customer = new Customer();
         $formCustomer = $this->createForm(CustomerType::class, $customer);
 
-        if ($authorizationChecker->isGranted('ROLE_LOGIN')) {
+        if ($authorizationChecker->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('app_default');
         }
 

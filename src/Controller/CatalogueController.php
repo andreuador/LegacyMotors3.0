@@ -38,9 +38,13 @@ class CatalogueController extends AbstractController
         ]);
     }
 
-    #[Route('/add/{id}', name: 'app_catalogue_add_vehicle', methods: ['GET', 'POST'])]
+    #[Route('/add/{id}', name: 'app_catalogue_add_vehicle', methods: ['POST'])]
     public function new($id, Request $request, EntityManagerInterface $entityManager, VehicleRepository $vehicleRepository): Response
     {
+        if (!$this->isCsrfTokenValid('catalogue_add'.$id, $request->getPayload()->get('_token'))) {
+            return $this->redirectToRoute('app_details_vehicle', ['id' => $id]);
+        }
+
         // Obtener el usuario logeado
         $login = $this->getUser();
 

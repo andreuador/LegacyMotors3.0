@@ -58,9 +58,6 @@ class Customer implements \JsonSerializable
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'customer')]
     private Collection $reviews;
 
-    #[ORM\OneToOne(inversedBy: 'customer', cascade: ['persist', 'remove'])]
-    private ?PaymentDetails $paymentDetails = null;
-
     /**
      * @var Collection<int, PaymentDetails>
      */

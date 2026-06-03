@@ -5,37 +5,31 @@ namespace App\DataFixtures;
 use App\Entity\Image;
 use App\Entity\Vehicle;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
-use Faker\Factory;
-use Faker\Generator;
-use Random\RandomException;
 
-class ImageFixtures extends Fixture
+class ImageFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
-    private Generator $faker;
-
-    public function __construct()
-    {
-        $this->faker = Factory::create('es_ES');
-    }
-
-    /**
-     * @throws RandomException
-     */
     public function load(ObjectManager $manager): void
     {
-
         $vehicles = $manager->getRepository(Vehicle::class)->findAll();
 
         foreach ($vehicles as $vehicle) {
-            // Crear tres imágenes para cada vehículo
-            for ($i = 0; $i < random_int(2, 5); $i++) {
-                $image = new Image();
-                $image->setFilename($this->faker->file('/resources/images/', '/public/images/vehicles/', false));
-                $image->setVehicle($vehicle);
-                $manager->persist($image);
+            if (!$vehicle->getBrand() || !$vehicle->getModel()) {
+                continue;
             }
+
+            $image = new Image();
+            $image->setFileName(sprintf(
+                '%s_%s.jpg',
+                $vehicle->getBrand()->getName(),
+                $vehicle->getModel()->getName(),
+            ));
+            $image->setVehicle($vehicle);
+            $manager->persist($image);
         }
+
         $manager->flush();
     }
 
@@ -44,5 +38,10 @@ class ImageFixtures extends Fixture
         return [
             VehicleFixtures::class,
         ];
+    }
+
+    public static function getGroups(): array
+    {
+        return ['catalogue'];
     }
 }

@@ -49,9 +49,8 @@ class ReservationFixtures extends Fixture implements DependentFixtureInterface
             $paymentDetails = new PaymentDetails();
             $paymentDetails->setPaymentMethod($this->faker->randomElement(['Visa', 'MasterCard']));
             $cardNumber = $this->faker->numerify('############');
-            $paymentDetails->setCardNumber('************'.substr($cardNumber, -4));
+            $paymentDetails->setCardLastFour(substr($cardNumber, -4));
             $paymentDetails->setExpiryDate($this->faker->dateTimeBetween($reservation->getStartDate(), '+12 months'));
-            $paymentDetails->setCvv('***');
             $reservation->setPaymentDetails($paymentDetails);
 
             $manager->persist($reservation);

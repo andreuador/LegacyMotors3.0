@@ -3,13 +3,13 @@
 namespace App\DataFixtures;
 
 use App\Entity\Provider;
-use App\Repository\ProviderRepository;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
 use Faker\Generator;
 
-class ProviderFixtures extends Fixture
+class ProviderFixtures extends Fixture implements FixtureGroupInterface
 {
     private Generator $faker;
 
@@ -36,5 +36,10 @@ class ProviderFixtures extends Fixture
         }
 
         $manager->flush();
+    }
+
+    public static function getGroups(): array
+    {
+        return ['catalogue'];
     }
 }

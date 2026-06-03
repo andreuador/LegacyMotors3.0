@@ -6,10 +6,11 @@ use App\Entity\PaymentDetails;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class PaymentDetailsType extends AbstractType
 {
@@ -21,25 +22,26 @@ class PaymentDetailsType extends AbstractType
                     'Visa' => 'Visa',
                     'Mastercard' => 'Mastercard',
                 ],
-                'label' => 'Método de Pago'
+                'label' => 'Metodo de pago',
             ])
-            ->add('card_number', TextType::class, [
-                'label' => 'Número de Tarjeta',
+            ->add('cardNumber', TextType::class, [
+                'label' => 'Numero de tarjeta',
                 'attr' => [
-                    'maxlength' => 12,
-                    'pattern' => '^[0-9]{12}$'
-                ]
+                    'autocomplete' => 'cc-number',
+                    'maxlength' => 19,
+                    'pattern' => '^[0-9 ]{12,19}$',
+                ],
+                'constraints' => [
+                    new Length(['min' => 12, 'max' => 19]),
+                    new Regex([
+                        'pattern' => '/^[0-9 ]+$/',
+                        'message' => 'Introduce solo numeros y espacios.',
+                    ]),
+                ],
             ])
             ->add('expiry_date', DateType::class, [
                 'widget' => 'single_text',
-                'label' => 'Fecha de Expiración (MM/YY)'
-            ])
-            ->add('cvv', PasswordType::class, [
-                'label' => 'CVV',
-                'attr' => [
-                    'maxlength' => 3,
-                    'pattern' => '^[0-9]{3}$',
-                ],
+                'label' => 'Fecha de expiracion',
             ]);
     }
 

@@ -72,7 +72,10 @@
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar
                                 </button>
-                                <a href="{{ path('app_customer_delete', {'id': customer.id}) }}" class="btn btn-danger">Eliminar</a>
+                                <form method="post" action="{{ path('app_customer_delete', {'id': customer.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ customer.id) }}">
+                                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -141,7 +144,10 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <a href="{{ path('app_customer_delete', {'id': customer.id}) }}" class="btn btn-danger">Eliminar</a>
+                            <form method="post" action="{{ path('app_customer_delete', {'id': customer.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ customer.id) }}">
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
                         </div>
                     </div>
                 </div>

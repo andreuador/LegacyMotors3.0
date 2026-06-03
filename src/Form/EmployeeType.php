@@ -3,8 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Employee;
-use App\Entity\Login;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -30,18 +28,22 @@ class EmployeeType extends AbstractType
                     ]),
                     new Regex([
                         'pattern' => '/^\d+$/',
-                        'message' => 'Este valor debería ser un número.',
+                        'message' => 'Este valor deberia ser un numero.',
                     ]),
                 ],
             ])
-            ->add('login', LoginType::class)
-        ;
+            ->add('login', LoginType::class, [
+                'password_required' => $options['password_required'],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Employee::class,
+            'password_required' => true,
         ]);
+
+        $resolver->setAllowedTypes('password_required', 'bool');
     }
 }

@@ -6,20 +6,16 @@
         {{ form_start(form, {'attr': {'class': 'row g-3'}}) }}
         <div class="row">
             <div class="col-md-6">
-                {{ form_label(form.payment_method, 'Método de pago') }}
+                {{ form_label(form.payment_method, 'Metodo de pago') }}
                 {{ form_widget(form.payment_method, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-6">
-                {{ form_label(form.card_number, 'Número de la tarjeta') }}
-                {{ form_widget(form.card_number, {'attr': {'class': 'form-control'}}) }}
+                {{ form_label(form.cardNumber, 'Numero de la tarjeta') }}
+                {{ form_widget(form.cardNumber, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-6">
                 {{ form_label(form.expiry_date, 'Fecha de caducidad') }}
                 {{ form_widget(form.expiry_date, {'attr': {'class': 'form-control'}}) }}
-            </div>
-            <div class="col-md-6">
-                {{ form_label(form.cvv, 'Código de seguridad') }}
-                {{ form_widget(form.cvv, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-12 text-center">
                 <button type="submit" class="btn btn-success mt-3 w-100">Guardar</button>

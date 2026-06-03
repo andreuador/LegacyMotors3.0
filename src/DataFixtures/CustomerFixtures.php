@@ -36,7 +36,7 @@ class CustomerFixtures extends Fixture
             $login = new Login();
             $login->setUsername($this->faker->userName);
             $login->setPassword($this->hasher->hashPassword($login, "private"));
-            $login->setRole('ROLE_PRIVATE');
+            $login->setRole('ROLE_CUSTOMER');
 
             $customer->setLogin($login);
 
@@ -57,7 +57,7 @@ class CustomerFixtures extends Fixture
         $loginPrivate = new Login();
         $loginPrivate->setUsername('private');
         $loginPrivate->setPassword($this->hasher->hashPassword($loginPrivate, "private"));
-        $loginPrivate->setRole('ROLE_PRIVATE');
+        $loginPrivate->setRole('ROLE_CUSTOMER');
 
         $customerPrivate->setLogin($loginPrivate);
 

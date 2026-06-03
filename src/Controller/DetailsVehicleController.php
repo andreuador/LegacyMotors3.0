@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Vehicle;
+use App\Service\ReservationCartService;
 use DateInterval;
 use DatePeriod;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -56,17 +57,47 @@ class DetailsVehicleController extends AbstractController
     }
 
     #[Route('/{id}/add-to-cart', name: 'app_details_vehicle_add_to_cart', methods: ['POST'])]
-    public function addToCart($id, Request $request, SessionInterface $session): Response
+    public function addToCart(Vehicle $vehicle, Request $request, SessionInterface $session, ReservationCartService $reservationCartService): Response
     {
+        if (!$this->isCsrfTokenValid('details_add_to_cart'.$vehicle->getId(), $request->getPayload()->get('_token'))) {
+            return $this->redirectToRoute('app_details_vehicle', ['id' => $vehicle->getId()]);
+        }
+
+        $login = $this->getUser();
+
+        if (!$login) {
+            $this->addFlash(
+                'warning',
+                "Debes iniciar sesiÃ³n o registrarte para poder hacer una reserva."
+            );
+            return $this->redirectToRoute('app_login');
+        }
+
+        if ($this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('warning', 'Los administradores no pueden realizar reservas.');
+            return $this->redirectToRoute('app_details_vehicle', ['id' => $vehicle->getId()]);
+        }
+
         $selectedDate = $request->request->get('date');
 
         if (!$selectedDate) {
             $this->addFlash('warning', 'No se ha seleccionado ninguna fecha.');
-            return $this->redirectToRoute('app_details_vehicle', ['id' => $id]);
+            return $this->redirectToRoute('app_details_vehicle', ['id' => $vehicle->getId()]);
         }
 
-        $session->set('selected_date', $selectedDate);
+        $customer = $login->getCustomer();
+        $existingReservation = $reservationCartService->getPendingReservation($customer);
 
-        return $this->redirectToRoute('app_catalogue_add_vehicle', ['id' => $id]);
+        if ($existingReservation) {
+            $this->addFlash('danger', 'Ya tienes una reserva pendiente.');
+            return $this->redirectToRoute('app_garage', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $reservationDate = new \DateTime($selectedDate);
+        $reservationCartService->createPendingReservation($customer, $vehicle, $reservationDate);
+        $session->set('selected_date', $selectedDate);
+        $this->addFlash('success', "Se ha creado la reserva correctamente.");
+
+        return $this->redirectToRoute('app_garage', [], Response::HTTP_SEE_OTHER);
     }
 }
