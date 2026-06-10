@@ -13,8 +13,8 @@ class Image implements \JsonSerializable
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $file_name = null;
+    #[ORM\Column(name: 'file_name', length: 255)]
+    private ?string $fileName = null;
 
     #[ORM\ManyToOne(inversedBy: 'images')]
     private ?Vehicle $vehicle = null;
@@ -26,12 +26,12 @@ class Image implements \JsonSerializable
 
     public function getFileName(): ?string
     {
-        return $this->file_name;
+        return $this->fileName;
     }
 
-    public function setFileName(string $file_name): static
+    public function setFileName(string $fileName): static
     {
-        $this->file_name = $file_name;
+        $this->fileName = $fileName;
 
         return $this;
     }

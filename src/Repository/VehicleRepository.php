@@ -19,7 +19,7 @@ class VehicleRepository extends ServiceEntityRepository
 
     public function findAllQuery(): Query {
         return $this->createQueryBuilder('v')
-            ->andWhere('v.is_deleted IS NULL OR v.is_deleted = 0')
+            ->andWhere('v.isDeleted IS NULL OR v.isDeleted = 0')
             ->orderBy('v.id', 'ASC')
             ->getQuery()
             ;
@@ -28,11 +28,8 @@ class VehicleRepository extends ServiceEntityRepository
     public function findByTextQuery(string $value): Query {
         return $this->createQueryBuilder('v')
             ->join('v.brand', 'b')
-            ->where('b.name LIKE :value')
-            ->orWhere('v.color LIKE :value')
-            ->orWhere('v.transmission LIKE :value')
-            ->orWhere('v.fuel LIKE :value')
-            ->orWhere('v.price_per_day LIKE :value')
+            ->where('v.isDeleted IS NULL OR v.isDeleted = 0')
+            ->andWhere('b.name LIKE :value OR v.color LIKE :value OR v.transmission LIKE :value OR v.fuel LIKE :value OR v.pricePerDay LIKE :value')
             ->setParameter('value', '%' . $value . '%')
             ->orderBy('v.id', 'ASC')
             ->getQuery();

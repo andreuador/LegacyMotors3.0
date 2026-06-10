@@ -14,16 +14,16 @@ class PaymentDetails implements \JsonSerializable
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
-    private ?string $payment_method = null;
+    #[ORM\Column(name: 'payment_method', length: 100)]
+    private ?string $paymentMethod = null;
 
-    #[ORM\Column(length: 4)]
-    private ?string $card_last_four = null;
+    #[ORM\Column(name: 'card_last_four', length: 4)]
+    private ?string $cardLastFour = null;
 
     private ?string $cardNumber = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $expiry_date = null;
+    #[ORM\Column(name: 'expiry_date', type: Types::DATE_MUTABLE)]
+    private ?\DateTimeInterface $expiryDate = null;
 
     #[ORM\OneToOne(mappedBy: 'paymentDetails', cascade: ['persist', 'remove'])]
     private ?Reservation $reservation = null;
@@ -38,24 +38,24 @@ class PaymentDetails implements \JsonSerializable
 
     public function getPaymentMethod(): ?string
     {
-        return $this->payment_method;
+        return $this->paymentMethod;
     }
 
-    public function setPaymentMethod(string $payment_method): static
+    public function setPaymentMethod(string $paymentMethod): static
     {
-        $this->payment_method = $payment_method;
+        $this->paymentMethod = $paymentMethod;
 
         return $this;
     }
 
     public function getCardLastFour(): ?string
     {
-        return $this->card_last_four;
+        return $this->cardLastFour;
     }
 
-    public function setCardLastFour(string $card_last_four): static
+    public function setCardLastFour(string $cardLastFour): static
     {
-        $this->card_last_four = $card_last_four;
+        $this->cardLastFour = $cardLastFour;
 
         return $this;
     }
@@ -75,19 +75,19 @@ class PaymentDetails implements \JsonSerializable
     public function updateCardLastFourFromNumber(string $cardNumber): static
     {
         $digits = preg_replace('/\D/', '', $cardNumber);
-        $this->card_last_four = substr($digits, -4);
+        $this->cardLastFour = substr($digits, -4);
 
         return $this;
     }
 
     public function getExpiryDate(): ?\DateTimeInterface
     {
-        return $this->expiry_date;
+        return $this->expiryDate;
     }
 
-    public function setExpiryDate(\DateTimeInterface $expiry_date): static
+    public function setExpiryDate(\DateTimeInterface $expiryDate): static
     {
-        $this->expiry_date = $expiry_date;
+        $this->expiryDate = $expiryDate;
 
         return $this;
     }
@@ -124,9 +124,9 @@ class PaymentDetails implements \JsonSerializable
     {
         return [
             'id' => $this->id,
-            'payment_method' => $this->payment_method,
-            'card_last_four' => $this->card_last_four,
-            'expiry_date' => $this->expiry_date,
+            'payment_method' => $this->paymentMethod,
+            'card_last_four' => $this->cardLastFour,
+            'expiry_date' => $this->expiryDate,
         ];
     }
 }

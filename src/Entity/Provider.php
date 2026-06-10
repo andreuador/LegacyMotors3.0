@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\ProviderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -11,6 +12,8 @@ use JsonSerializable;
 #[ORM\Entity(repositoryClass: ProviderRepository::class)]
 class Provider implements JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -30,9 +33,6 @@ class Provider implements JsonSerializable
 
     #[ORM\Column(length: 150)]
     private ?string $address = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
 
     /**
      * @var Collection<int, Vehicle>
@@ -109,18 +109,6 @@ class Provider implements JsonSerializable
     public function setAddress(string $address): static
     {
         $this->address = $address;
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
 
         return $this;
     }

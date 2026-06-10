@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\CustomerRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -10,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CustomerRepository::class)]
 class Customer implements \JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -32,9 +35,6 @@ class Customer implements \JsonSerializable
 
     #[ORM\Column(length: 20)]
     private ?string $dni = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
 
     #[ORM\OneToOne(inversedBy: 'customer', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
@@ -145,18 +145,6 @@ class Customer implements \JsonSerializable
     public function setDni(string $dni): static
     {
         $this->dni = $dni;
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(?bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
 
         return $this;
     }

@@ -20,7 +20,7 @@ class InvoiceRepository extends ServiceEntityRepository
     public function findAllQuery() : Query
     {
         return $this->createQueryBuilder('i')
-            ->andWhere('i.is_deleted IS NULL OR i.is_deleted = 0')
+            ->andWhere('i.isDeleted IS NULL OR i.isDeleted = 0')
             ->orderBy('i.date', 'DESC')
             ->getQuery()
             ;
@@ -29,6 +29,7 @@ class InvoiceRepository extends ServiceEntityRepository
     public function findByTextQuery(string $value): Query
     {
         return $this->createQueryBuilder('i')
+            ->where('i.isDeleted IS NULL OR i.isDeleted = 0')
             ->andWhere('i.number LIKE :val')
             ->setParameter('val', "%$value%")
             ->orderBy('i.number', 'DESC')

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\VehicleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -10,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
 class Vehicle implements \JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -24,8 +27,8 @@ class Vehicle implements \JsonSerializable
     #[ORM\Column(length: 50)]
     private ?string $color = null;
 
-    #[ORM\Column]
-    private ?int $price_per_day = null;
+    #[ORM\Column(name: 'price_per_day')]
+    private ?int $pricePerDay = null;
 
     #[ORM\Column(length: 100)]
     private ?string $engine = null;
@@ -41,9 +44,6 @@ class Vehicle implements \JsonSerializable
 
     #[ORM\Column(length: 255)]
     private ?string $description = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
 
     #[ORM\ManyToOne(inversedBy: 'vehicle')]
     #[ORM\JoinColumn(nullable: false)]
@@ -121,12 +121,12 @@ class Vehicle implements \JsonSerializable
 
     public function getPricePerDay(): ?int
     {
-        return $this->price_per_day;
+        return $this->pricePerDay;
     }
 
-    public function setPricePerDay(int $price_per_day): static
+    public function setPricePerDay(int $pricePerDay): static
     {
-        $this->price_per_day = $price_per_day;
+        $this->pricePerDay = $pricePerDay;
 
         return $this;
     }
@@ -187,18 +187,6 @@ class Vehicle implements \JsonSerializable
     public function setDescription(string $description): static
     {
         $this->description = $description;
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(?bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
 
         return $this;
     }
@@ -279,7 +267,7 @@ class Vehicle implements \JsonSerializable
             'plate' => $this->plate,
             'fuel' => $this->fuel,
             'color' => $this->color,
-            'price_per_day' => $this->price_per_day,
+            'price_per_day' => $this->pricePerDay,
             'engine' => $this->engine,
             'power' => $this->power,
             'consumption' => $this->consumption,

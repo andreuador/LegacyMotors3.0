@@ -19,14 +19,15 @@ class CustomerRepository extends ServiceEntityRepository
 
     public function findAllQuery(): Query {
         return $this->createQueryBuilder('c')
-            ->where('c.is_deleted IS NULL OR c.is_deleted = 0')
+            ->where('c.isDeleted IS NULL OR c.isDeleted = 0')
             ->orderBy('c.name', 'ASC')
             ->getQuery();
     }
 
     public function findByText($value): array {
         return $this->createQueryBuilder('c')
-            ->where('c.name LIKE :value')
+            ->where('c.isDeleted IS NULL OR c.isDeleted = 0')
+            ->andWhere('c.name LIKE :value')
             ->setParameter('value', '%'.$value.'%')
             ->orderBy('c.name', 'ASC')
             ->getQuery()

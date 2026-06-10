@@ -19,7 +19,8 @@ class ReservationRepository extends ServiceEntityRepository
 
     public function findAllActive(): array {
         return $this->createQueryBuilder('r')
-            ->orderBy('r.total_price', 'DESC')
+            ->where('r.isDeleted IS NULL OR r.isDeleted = 0')
+            ->orderBy('r.totalPrice', 'DESC')
             ->getQuery()
             ->getResult();
     }
@@ -27,9 +28,10 @@ class ReservationRepository extends ServiceEntityRepository
     public function findByTextQuery(string $value): Query {
         return $this->createQueryBuilder('r')
             ->join('r.customer', 'c')
+            ->where('r.isDeleted IS NULL OR r.isDeleted = 0')
             ->andWhere('c.name LIKE :val')
             ->setParameter('val', '%'.$value.'%')
-            ->orderBy('r.start_date', 'DESC')
+            ->orderBy('r.startDate', 'DESC')
             ->getQuery();
     }
 

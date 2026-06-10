@@ -17,7 +17,7 @@ class PaymentDetailsType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('payment_method', ChoiceType::class, [
+            ->add('paymentMethod', ChoiceType::class, [
                 'choices' => [
                     'Visa' => 'Visa',
                     'Mastercard' => 'Mastercard',
@@ -39,7 +39,7 @@ class PaymentDetailsType extends AbstractType
                     ]),
                 ],
             ])
-            ->add('expiry_date', DateType::class, [
+            ->add('expiryDate', DateType::class, [
                 'widget' => 'single_text',
                 'label' => 'Fecha de expiracion',
             ]);

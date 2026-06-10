@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\EmployeeRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -9,6 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
 class Employee implements \JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -29,11 +32,8 @@ class Employee implements \JsonSerializable
     #[ORM\Column]
     private ?int $salary = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $hire_date = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
+    #[ORM\Column(name: 'hire_date', type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $hireDate = null;
 
     #[ORM\OneToOne(inversedBy: 'employee', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
@@ -106,24 +106,12 @@ class Employee implements \JsonSerializable
 
     public function getHireDate(): ?\DateTimeInterface
     {
-        return $this->hire_date;
+        return $this->hireDate;
     }
 
-    public function setHireDate(?\DateTimeInterface $hire_date): static
+    public function setHireDate(?\DateTimeInterface $hireDate): static
     {
-        $this->hire_date = $hire_date;
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(?bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
+        $this->hireDate = $hireDate;
 
         return $this;
     }
@@ -149,8 +137,8 @@ class Employee implements \JsonSerializable
             'email' => $this->email,
             'phone' => $this->phone,
             'salary' => $this->salary,
-            'hire_date' => $this->hire_date?->format('Y-m-d'),
-            'is_deleted' => $this->is_deleted,
+            'hire_date' => $this->hireDate?->format('Y-m-d'),
+            'is_deleted' => $this->isDeleted,
         ];
     }
 

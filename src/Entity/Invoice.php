@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\InvoiceRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -11,6 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
 class Invoice implements \JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -33,9 +36,6 @@ class Invoice implements \JsonSerializable
      */
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'invoice')]
     private Collection $reservations;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
 
     public function __construct()
     {
@@ -121,18 +121,6 @@ class Invoice implements \JsonSerializable
                 $reservation->setInvoice(null);
             }
         }
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(?bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
 
         return $this;
     }

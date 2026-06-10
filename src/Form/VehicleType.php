@@ -32,7 +32,7 @@ class VehicleType extends AbstractType
             ->add('consumption')
             ->add('acceleration')
             ->add('description')
-            ->add('price_per_day')
+            ->add('pricePerDay')
             ->add('transmission', ChoiceType::class,[
                 'choices' => [
                     'Manual' => 'manual',

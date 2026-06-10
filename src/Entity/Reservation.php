@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Traits\SoftDeleteableTrait;
 use App\Repository\ReservationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -11,32 +12,31 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
 class Reservation implements \JsonSerializable
 {
+    use SoftDeleteableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $start_date = null;
+    #[ORM\Column(name: 'start_date', type: Types::DATE_MUTABLE)]
+    private ?\DateTimeInterface $startDate = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $end_date = null;
+    #[ORM\Column(name: 'end_date', type: Types::DATE_MUTABLE)]
+    private ?\DateTimeInterface $endDate = null;
 
-    #[ORM\Column]
-    private ?int $total_price = null;
+    #[ORM\Column(name: 'total_price')]
+    private ?int $totalPrice = null;
 
     #[ORM\Column(length: 50)]
     private ?string $status = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $reservation_date = null;
+    #[ORM\Column(name: 'reservation_date', type: Types::DATE_MUTABLE)]
+    private ?\DateTimeInterface $reservationDate = null;
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Customer $customer = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $is_deleted = null;
 
     #[ORM\OneToOne(inversedBy: 'reservation', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: true)]
@@ -70,36 +70,36 @@ class Reservation implements \JsonSerializable
 
     public function getStartDate(): ?\DateTimeInterface
     {
-        return $this->start_date;
+        return $this->startDate;
     }
 
-    public function setStartDate(\DateTimeInterface $start_date): static
+    public function setStartDate(\DateTimeInterface $startDate): static
     {
-        $this->start_date = $start_date;
+        $this->startDate = $startDate;
 
         return $this;
     }
 
     public function getEndDate(): ?\DateTimeInterface
     {
-        return $this->end_date;
+        return $this->endDate;
     }
 
-    public function setEndDate(\DateTimeInterface $end_date): static
+    public function setEndDate(\DateTimeInterface $endDate): static
     {
-        $this->end_date = $end_date;
+        $this->endDate = $endDate;
 
         return $this;
     }
 
     public function getTotalPrice(): ?int
     {
-        return $this->total_price;
+        return $this->totalPrice;
     }
 
-    public function setTotalPrice(int $total_price): static
+    public function setTotalPrice(int $totalPrice): static
     {
-        $this->total_price = $total_price;
+        $this->totalPrice = $totalPrice;
 
         return $this;
     }
@@ -118,12 +118,12 @@ class Reservation implements \JsonSerializable
 
     public function getReservationDate(): ?\DateTimeInterface
     {
-        return $this->reservation_date;
+        return $this->reservationDate;
     }
 
-    public function setReservationDate(\DateTimeInterface $reservation_date): static
+    public function setReservationDate(\DateTimeInterface $reservationDate): static
     {
-        $this->reservation_date = $reservation_date;
+        $this->reservationDate = $reservationDate;
 
         return $this;
     }
@@ -136,18 +136,6 @@ class Reservation implements \JsonSerializable
     public function setCustomer(?Customer $customer): static
     {
         $this->customer = $customer;
-
-        return $this;
-    }
-
-    public function isDeleted(): ?bool
-    {
-        return $this->is_deleted;
-    }
-
-    public function setDeleted(?bool $is_deleted): static
-    {
-        $this->is_deleted = $is_deleted;
 
         return $this;
     }
@@ -185,7 +173,6 @@ class Reservation implements \JsonSerializable
     public function removeReview(Review $review): static
     {
         if ($this->review->removeElement($review)) {
-            // set the owning side to null (unless already changed)
             if ($review->getReservation() === $this) {
                 $review->setReservation(null);
             }
@@ -208,14 +195,13 @@ class Reservation implements \JsonSerializable
 
     public function jsonSerialize(): mixed
     {
-        // TODO: Implement jsonSerialize() method.
         return [
             'id' => $this->id,
-            'start_date' => $this->start_date?->format('Y-m-d'),
-            'end_date' => $this->end_date?->format('Y-m-d'),
-            'total_price' => $this->total_price,
+            'start_date' => $this->startDate?->format('Y-m-d'),
+            'end_date' => $this->endDate?->format('Y-m-d'),
+            'total_price' => $this->totalPrice,
             'status' => $this->status,
-            'reservation_date' => $this->reservation_date?->format('Y-m-d'),
+            'reservation_date' => $this->reservationDate?->format('Y-m-d'),
         ];
     }
 

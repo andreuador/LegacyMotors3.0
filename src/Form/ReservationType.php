@@ -17,13 +17,13 @@ class ReservationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('start_date', null, [
+            ->add('startDate', null, [
                 'widget' => 'single_text',
             ])
-            ->add('end_date', null, [
+            ->add('endDate', null, [
                 'widget' => 'single_text',
             ])
-            ->add('total_price')
+            ->add('totalPrice')
             ->add('status', ChoiceType::class, [
                 'choices' => [
                     'Pendiente' => 'Pendiente',
@@ -31,7 +31,7 @@ class ReservationType extends AbstractType
                     'Cancelado' => 'Cancelado',
                 ],
             ])
-            ->add('reservation_date', null, [
+            ->add('reservationDate', null, [
                 'widget' => 'single_text',
             ])
             ->add('vehicles', EntityType::class, [

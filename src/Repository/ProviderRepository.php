@@ -19,11 +19,8 @@ class ProviderRepository extends ServiceEntityRepository
 
     public function findByTextQuery(string $value): Query {
         return $this->createQueryBuilder('p')
-            ->andWhere('p.email LIKE :val')
-            ->orWhere('p.name LIKE :val')
-            ->orWhere('p.dni LIKE :val')
-            ->orWhere('p.cif LIKE :val')
-            ->orWhere('p.phone LIKE :val')
+            ->where('p.isDeleted IS NULL OR p.isDeleted = false')
+            ->andWhere('p.email LIKE :val OR p.name LIKE :val OR p.dni LIKE :val OR p.cif LIKE :val OR p.phone LIKE :val')
             ->setParameter('val', "%$value%")
             ->orderBy('p.email', 'ASC')
             ->setMaxResults(10)
@@ -32,7 +29,7 @@ class ProviderRepository extends ServiceEntityRepository
 
     public function findAllQuery(): Query {
         return $this->createQueryBuilder('p')
-            ->where('p.is_deleted =  false')
+            ->where('p.isDeleted IS NULL OR p.isDeleted = false')
             ->orderBy('p.id', 'ASC')
             ->getQuery();
     }

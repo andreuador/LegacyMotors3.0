@@ -19,14 +19,15 @@ class EmployeeRepository extends ServiceEntityRepository
 
     public function findAllQuery(): Query {
         return $this->createQueryBuilder('e')
-            ->andWhere('e.is_deleted IS NULL OR e.is_deleted = 0')
+            ->andWhere('e.isDeleted IS NULL OR e.isDeleted = 0')
             ->orderBy('e.name', 'ASC')
             ->getQuery();
     }
 
     public function findByText($value): array {
         return $this->createQueryBuilder('e')
-            ->where('c.name LIKE :value')
+            ->where('e.isDeleted IS NULL OR e.isDeleted = 0')
+            ->andWhere('e.name LIKE :value')
             ->setParameter('value', '%' . $value . '%')
             ->orderBy('e.name', 'ASC')
             ->getQuery()
