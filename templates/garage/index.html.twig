@@ -7,9 +7,7 @@
         <h1 class="font-lm-title mb-4">Garaje</h1>
         {% if vehicles|length > 0 %}
             <div class="row">
-                {% set totalPrice = 0 %}
                 {% for vehicle in vehicles %}
-                    {% set totalPrice = totalPrice + vehicle.pricePerDay %}
                     <div class="col-md-4 mb-4">
                         <div class="card">
                             <img src="{{ asset('images/vehicles/hola/' ~ vehicle.brand.name ~ '_' ~ vehicle.model.name ~ '.jpg') }}"
@@ -30,7 +28,7 @@
             </div>
             <div class="text-center">
                 <h3 class="my-4">
-                    Total: {{ totalPrice | number_format(2, ',', '.') }}€
+                    Total: {{ pendingReservation.totalPrice | number_format(2, ',', '.') }}€
                 </h3>
                 <button type="button" class="btn btn-primary font-lm-text" data-bs-toggle="modal" data-bs-target="#paymentModal">
                     <i class="bi bi-credit-card"></i> Añadir tarjeta

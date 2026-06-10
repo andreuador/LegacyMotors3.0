@@ -6,6 +6,7 @@ use App\Entity\Customer;
 use App\Entity\PaymentDetails;
 use App\Entity\Reservation;
 use App\Entity\Vehicle;
+use App\Enum\ReservationStatus;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -25,11 +26,7 @@ class ReservationType extends AbstractType
             ])
             ->add('totalPrice')
             ->add('status', ChoiceType::class, [
-                'choices' => [
-                    'Pendiente' => 'Pendiente',
-                    'Completada' => 'Completada',
-                    'Cancelado' => 'Cancelado',
-                ],
+                'choices' => ReservationStatus::choices(),
             ])
             ->add('reservationDate', null, [
                 'widget' => 'single_text',

@@ -6,13 +6,13 @@ use App\Entity\PaymentDetails;
 use App\Form\PaymentDetailsType;
 use App\Repository\InvoiceRepository;
 use App\Repository\VehicleRepository;
+use App\Enum\ReservationStatus;
 use App\Service\CheckoutService;
 use App\Service\PaymentDetailsService;
 use App\Service\ReservationCartService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -23,7 +23,6 @@ class GarageController extends AbstractController
     public function index(
         InvoiceRepository $invoiceRepository,
         ReservationCartService $reservationCartService,
-        SessionInterface $session,
         Request $request,
         PaymentDetailsService $paymentDetailsService,
     ): Response {
@@ -31,9 +30,9 @@ class GarageController extends AbstractController
         $customer = $login->getCustomer();
         $pendingReservation = $reservationCartService->getPendingReservation($customer);
         $vehicles = $pendingReservation ? $pendingReservation->getVehicles() : [];
-        $closedReservations = $customer->getReservations()->filter(static fn ($reservation) => $reservation->getStatus() === 'Completada');
+        $closedReservations = $customer->getReservations()->filter(static fn ($reservation) => $reservation->getStatus() === ReservationStatus::COMPLETED);
         $userInvoices = $invoiceRepository->findBy(['customer' => $customer]);
-        $selectedDate = $session->get('selected_date');
+        $selectedDate = $pendingReservation?->getStartDate()?->format('Y-m-d');
 
         $paymentDetails = $customer->getPaymentDetails()->first();
         if (!$paymentDetails) {
@@ -58,6 +57,7 @@ class GarageController extends AbstractController
 
         return $this->render('garage/index.html.twig', [
             'vehicles' => $vehicles,
+            'pendingReservation' => $pendingReservation,
             'invoices' => $userInvoices,
             'reservations' => $closedReservations,
             'selectedDate' => $selectedDate,
@@ -75,7 +75,11 @@ class GarageController extends AbstractController
             return $this->redirectToRoute('app_garage');
         }
 
-        $reservationCartService->addVehicle($this->getUser()->getCustomer(), $vehicle);
+        try {
+            $reservationCartService->addVehicle($this->getUser()->getCustomer(), $vehicle);
+        } catch (\DomainException|\InvalidArgumentException $exception) {
+            $this->addFlash('warning', $exception->getMessage());
+        }
 
         return $this->redirectToRoute('app_details_vehicle', ['id' => $vehicleId]);
     }
@@ -117,7 +121,14 @@ class GarageController extends AbstractController
             return $this->redirectToRoute('app_garage');
         }
 
-        if (!$checkoutService->checkout($customer, $pendingReservation)) {
+        try {
+            $invoice = $checkoutService->checkout($customer, $pendingReservation);
+        } catch (\DomainException|\InvalidArgumentException $exception) {
+            $this->addFlash('warning', $exception->getMessage());
+            return $this->redirectToRoute('app_garage');
+        }
+
+        if (!$invoice) {
             $this->addFlash('warning', 'Debes anadir algun metodo de pago.');
             return $this->redirectToRoute('app_garage');
         }

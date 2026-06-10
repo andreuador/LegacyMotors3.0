@@ -3,6 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Reservation;
+use App\Entity\Customer;
+use App\Entity\Vehicle;
+use App\Enum\ReservationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
@@ -33,6 +36,46 @@ class ReservationRepository extends ServiceEntityRepository
             ->setParameter('val', '%'.$value.'%')
             ->orderBy('r.startDate', 'DESC')
             ->getQuery();
+    }
+
+    public function findPendingForCustomer(Customer $customer): ?Reservation
+    {
+        return $this->createQueryBuilder('r')
+            ->where('r.customer = :customer')
+            ->andWhere('r.status = :status')
+            ->andWhere('r.isDeleted IS NULL OR r.isDeleted = 0')
+            ->setParameter('customer', $customer)
+            ->setParameter('status', ReservationStatus::PENDING)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    public function countOverlappingReservationsForVehicle(
+        Vehicle $vehicle,
+        \DateTimeInterface $startDate,
+        \DateTimeInterface $endDate,
+        ?Reservation $ignoredReservation = null,
+    ): int {
+        $queryBuilder = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->join('r.vehicles', 'v')
+            ->where('v = :vehicle')
+            ->andWhere('r.status IN (:activeStatuses)')
+            ->andWhere('r.isDeleted IS NULL OR r.isDeleted = 0')
+            ->andWhere('r.startDate <= :endDate')
+            ->andWhere('r.endDate >= :startDate')
+            ->setParameter('vehicle', $vehicle)
+            ->setParameter('activeStatuses', ReservationStatus::ACTIVE_STATUSES)
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate);
+
+        if ($ignoredReservation?->getId()) {
+            $queryBuilder
+                ->andWhere('r.id != :ignoredReservationId')
+                ->setParameter('ignoredReservationId', $ignoredReservation->getId());
+        }
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 
     //    /**

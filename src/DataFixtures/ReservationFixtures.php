@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\Entity\Invoice;
 use App\Entity\Reservation;
 use App\Entity\PaymentDetails;
+use App\Enum\ReservationStatus;
 use App\Repository\CustomerRepository;
 use App\Repository\InvoiceRepository;
 use App\Repository\VehicleRepository;
@@ -40,7 +41,7 @@ class ReservationFixtures extends Fixture implements DependentFixtureInterface
             $reservation->setStartDate($this->faker->dateTimeBetween('-1 month', '+1 month'));
             $reservation->setEndDate($this->faker->dateTimeBetween($reservation->getStartDate(), '+1 month'));
             $reservation->setTotalPrice($this->faker->numberBetween(100, 1000));
-            $reservation->setStatus($this->faker->randomElement(['Pendiente', 'Confirmada', 'Cancelada']));
+            $reservation->setStatus($this->faker->randomElement(ReservationStatus::choices()));
             $reservation->setReservationDate($this->faker->dateTimeBetween('-3 months', '-1 day'));
             $reservation->setCustomer($this->faker->randomElement($customers));
             $reservation->addVehicle($this->faker->randomElement($vehicles));
